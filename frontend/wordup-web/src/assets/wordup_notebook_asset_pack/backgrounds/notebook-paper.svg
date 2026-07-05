@@ -1,0 +1,43 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1000" fill="#fffaf2"/>
+  <g opacity="0.42">
+    <path d="M0 32.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 60.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 88.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 116.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 144.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 172.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 200.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 228.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 256.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 284.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 312.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 340.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 368.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 396.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 424.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 452.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 480.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 508.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 536.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 564.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 592.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 620.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 648.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 676.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 704.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 732.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 760.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 788.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 816.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 844.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 872.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 900.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 928.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 956.5H1600" stroke="#eadfce" stroke-width="1"/>
+    <path d="M0 984.5H1600" stroke="#eadfce" stroke-width="1"/>
+  </g>
+  <circle cx="135" cy="120" r="260" fill="#ffd2df" opacity="0.22"/>
+  <circle cx="1430" cy="80" r="280" fill="#d9ebff" opacity="0.36"/>
+  <circle cx="720" cy="1020" r="260" fill="#ffe8a8" opacity="0.18"/>
+</svg>

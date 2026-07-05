@@ -1,0 +1,1690 @@
+Được. Với WordUp hiện tại đã có **backend NestJS + web React + mobile Expo**, phần **desktop app** nên làm theo hướng **Tauri + React + TypeScript** là hợp nhất.
+
+
+
+Lý do: frontend web của bạn đã là React/TypeScript rồi, có thể tái sử dụng nhiều logic, UI, RTK Query, types. Tauri nhẹ hơn Electron, build ra app `.exe` gọn hơn.
+
+
+
+# 1. Chốt hướng desktop app
+
+
+
+```txt
+
+Desktop app: WordUp Desktop
+
+Stack: Tauri + React + TypeScript + Vite
+
+State/API: Redux Toolkit + RTK Query
+
+UI: Tailwind CSS
+
+Backend: dùng lại backend NestJS hiện tại
+
+Auth storage: Tauri secure storage hoặc localStorage tạm cho MVP
+
+Target: Windows desktop trước
+
+```
+
+
+
+Desktop app **không nên nhét backend/database vào trong app** ở MVP. Nên để app desktop gọi API như web/mobile:
+
+
+
+```txt
+
+WordUp Desktop
+
+        ↓
+
+NestJS Backend API
+
+        ↓
+
+PostgreSQL
+
+```
+
+
+
+Nếu muốn chạy demo local:
+
+
+
+```txt
+
+Backend: http://localhost:3000
+
+Desktop app: chạy bằng Tauri
+
+Database: Docker PostgreSQL
+
+```
+
+
+
+Nếu muốn bản production:
+
+
+
+```txt
+
+Desktop app gọi backend đã deploy:
+
+https://wordup-api.onrender.com
+
+```
+
+
+
+---
+
+
+
+# 2. Desktop app nên có chức năng gì?
+
+
+
+Vì admin đã có web rồi, desktop MVP nên tập trung **student app** trước.
+
+
+
+## MVP Desktop nên có
+
+
+
+```txt
+
+1. Login / Register
+
+2. Dashboard học viên
+
+3. Từ vựng hôm nay
+
+4. Topics
+
+5. Topic detail
+
+6. Vocabulary detail
+
+7. Flashcards
+
+8. Review
+
+9. Quiz
+
+10. Matching game
+
+11. Favorites
+
+12. Progress
+
+13. Achievements
+
+14. Profile
+
+15. AI Assistant
+
+```
+
+
+
+## Admin desktop có cần không?
+
+
+
+Không bắt buộc. Nếu muốn nhanh, có thể làm desktop app chỉ cho học viên.
+
+
+
+Nếu muốn có cả admin thì làm sau:
+
+
+
+```txt
+
+/admin/dashboard
+
+/admin/users
+
+/admin/topics
+
+/admin/vocabularies
+
+/admin/quizzes
+
+/admin/games
+
+/admin/achievements
+
+```
+
+
+
+Nhưng để không phình dự án, mình khuyên:
+
+
+
+```txt
+
+Desktop MVP = Student app only
+
+Admin = giữ trên web
+
+```
+
+
+
+---
+
+
+
+# 3. Cấu trúc thư mục desktop
+
+
+
+Bảo Codex tạo:
+
+
+
+```txt
+
+wordup_codex_plan/
+
+  desktop/
+
+    wordup-desktop/
+
+      package.json
+
+      index.html
+
+      vite.config.ts
+
+      tsconfig.json
+
+      tailwind.config.js
+
+      postcss.config.js
+
+      .env.example
+
+
+
+      src-tauri/
+
+        tauri.conf.json
+
+        Cargo.toml
+
+        src/
+
+          main.rs
+
+
+
+      src/
+
+        main.tsx
+
+        App.tsx
+
+
+
+        app/
+
+          store.ts
+
+          hooks.ts
+
+
+
+        services/
+
+          baseApi.ts
+
+
+
+        features/
+
+          auth/
+
+            authSlice.ts
+
+            authApi.ts
+
+          topics/
+
+            topicsApi.ts
+
+          vocabularies/
+
+            vocabulariesApi.ts
+
+          learning/
+
+            learningApi.ts
+
+          reviews/
+
+            reviewsApi.ts
+
+          favorites/
+
+            favoritesApi.ts
+
+          quizzes/
+
+            quizzesApi.ts
+
+          games/
+
+            gamesApi.ts
+
+          progress/
+
+            progressApi.ts
+
+          users/
+
+            usersApi.ts
+
+          ai/
+
+            aiApi.ts
+
+
+
+        routes/
+
+          AppRoutes.tsx
+
+
+
+        layouts/
+
+          DesktopLayout.tsx
+
+          AuthLayout.tsx
+
+
+
+        pages/
+
+          auth/
+
+            LoginPage.tsx
+
+            RegisterPage.tsx
+
+          student/
+
+            DashboardPage.tsx
+
+            TopicsPage.tsx
+
+            TopicDetailPage.tsx
+
+            VocabularyDetailPage.tsx
+
+            FlashcardsPage.tsx
+
+            ReviewPage.tsx
+
+            QuizzesPage.tsx
+
+            QuizDetailPage.tsx
+
+            MatchingGamePage.tsx
+
+            FavoritesPage.tsx
+
+            ProgressPage.tsx
+
+            AchievementsPage.tsx
+
+            ProfilePage.tsx
+
+            AiAssistantPage.tsx
+
+
+
+        components/
+
+          common/
+
+            PaperCard.tsx
+
+            AppButton.tsx
+
+            LoadingState.tsx
+
+            EmptyState.tsx
+
+            ErrorState.tsx
+
+            SpeakerButton.tsx
+
+          layout/
+
+            DesktopSidebar.tsx
+
+            DesktopHeader.tsx
+
+
+
+        theme/
+
+          colors.ts
+
+
+
+        types/
+
+          requests.ts
+
+          responses.ts
+
+
+
+        utils/
+
+          authStorage.ts
+
+          apiError.ts
+
+          speech.ts
+
+```
+
+
+
+---
+
+
+
+# 4. Desktop gọi backend như thế nào?
+
+
+
+Dùng env:
+
+
+
+```env
+
+VITE_API_BASE_URL=http://localhost:3000
+
+```
+
+
+
+Trong production:
+
+
+
+```env
+
+VITE_API_BASE_URL=https://your-wordup-api.com
+
+```
+
+
+
+Không hardcode API URL trong code.
+
+
+
+Desktop khác mobile ở chỗ: nếu backend chạy trên cùng máy thì `localhost:3000` dùng được bình thường.
+
+
+
+```txt
+
+Web: localhost dùng được trên PC
+
+Desktop: localhost dùng được trên PC
+
+Mobile: không dùng localhost, phải dùng IP LAN
+
+```
+
+
+
+---
+
+
+
+# 5. Những điểm riêng của desktop app
+
+
+
+Desktop không chỉ là web thu nhỏ. Nên thêm vài điểm phù hợp:
+
+
+
+```txt
+
+1. Sidebar cố định rộng hơn web/mobile
+
+2. Có top bar kiểu app desktop
+
+3. Có trạng thái kết nối API: Online / Offline
+
+4. Có nút mở Swagger hoặc backend health nếu dev mode
+
+5. Có window title WordUp Desktop
+
+6. Có thể thêm keyboard shortcuts sau:
+
+   - Ctrl + K: search từ
+
+   - Space: lật flashcard
+
+   - Enter: submit đáp án
+
+```
+
+
+
+MVP chưa cần offline. Offline sẽ phức tạp vì phải sync dữ liệu.
+
+
+
+---
+
+
+
+# 6. Có nên reuse code từ frontend web không?
+
+
+
+Có, nhưng đừng copy bừa toàn bộ. Nên reuse có chọn lọc:
+
+
+
+```txt
+
+Có thể copy:
+
+- types/requests.ts
+
+- types/responses.ts
+
+- features/*Api.ts
+
+- authSlice.ts
+
+- common components như PaperCard, LoadingState
+
+- style màu notebook/pastel
+
+- logic API
+
+
+
+Không nên copy nguyên:
+
+- toàn bộ layout web
+
+- admin pages nếu desktop student-only
+
+- responsive web quá phức tạp
+
+```
+
+
+
+Tauri desktop nên có layout riêng:
+
+
+
+```txt
+
+DesktopLayout
+
+  Sidebar trái
+
+  Header trên
+
+  Main content
+
+```
+
+
+
+---
+
+
+
+# 7. Prompt tổng cho Codex
+
+
+
+Gửi prompt này trước:
+
+
+
+```txt
+
+Bây giờ hãy thêm desktop app cho WordUp.
+
+
+
+Yêu cầu:
+
+- Chỉ tạo desktop app mới trong desktop/wordup-desktop.
+
+- Không sửa backend nếu không cần.
+
+- Không sửa frontend web nếu không cần.
+
+- Không sửa mobile nếu không cần.
+
+- Desktop dùng backend API hiện tại.
+
+- Desktop MVP chỉ làm student app, không làm admin desktop ở giai đoạn này.
+
+
+
+Stack:
+
+- Tauri
+
+- React
+
+- TypeScript
+
+- Vite
+
+- Tailwind CSS
+
+- Redux Toolkit
+
+- RTK Query
+
+- React Router
+
+
+
+Mục tiêu desktop MVP:
+
+1. Login / Register
+
+2. Student Dashboard
+
+3. Từ vựng hôm nay
+
+4. Topics
+
+5. Topic detail
+
+6. Vocabulary detail
+
+7. Flashcards
+
+8. Review
+
+9. Quizzes
+
+10. Quiz detail
+
+11. Matching game
+
+12. Favorites
+
+13. Progress
+
+14. Achievements
+
+15. Profile
+
+16. AI Assistant
+
+
+
+Yêu cầu UI:
+
+- Giữ style notebook/cute/pastel giống web WordUp.
+
+- Nhưng layout tối ưu cho desktop:
+
+  - Sidebar trái cố định
+
+  - Header trên
+
+  - Main content rộng
+
+  - Card rõ ràng
+
+- Không cần giống web 100%, nhưng phải cùng tinh thần.
+
+- Không dùng screenshot làm background.
+
+
+
+Yêu cầu tạo docs:
+
+- docs/DESKTOP_APP_PLAN.md
+
+- docs/DESKTOP_API_USAGE.md
+
+- docs/DESKTOP_TEST_CHECKLIST.md
+
+- desktop/wordup-desktop/README.md
+
+
+
+Không code full app một lần nếu quá lớn.
+
+Trước tiên hãy setup Tauri project, React, Tailwind, store, RTK Query, auth skeleton, routing, layout desktop và placeholder pages.
+
+Sau khi setup xong thì dừng lại và báo file đã tạo.
+
+```
+
+
+
+---
+
+
+
+# 8. Prompt 1 — Setup Tauri desktop app
+
+
+
+```txt
+
+Hãy setup desktop app WordUp bằng Tauri + React + TypeScript trong desktop/wordup-desktop.
+
+
+
+Phạm vi:
+
+- Chỉ sửa desktop/wordup-desktop và docs desktop.
+
+- Không sửa backend/web/mobile.
+
+
+
+Cài stack:
+
+- Tauri
+
+- React
+
+- TypeScript
+
+- Vite
+
+- Tailwind CSS
+
+- Redux Toolkit
+
+- RTK Query
+
+- React Router
+
+- clsx
+
+- tailwind-merge
+
+- lucide-react
+
+- framer-motion nếu nhẹ, nếu làm tăng lỗi thì bỏ qua
+
+- react-hook-form
+
+- zod
+
+- @hookform/resolvers
+
+- sonner
+
+
+
+Tạo cấu trúc:
+
+src/
+
+  app/
+
+    store.ts
+
+    hooks.ts
+
+  services/
+
+    baseApi.ts
+
+  features/
+
+    auth/
+
+      authSlice.ts
+
+      authApi.ts
+
+    topics/
+
+    vocabularies/
+
+    learning/
+
+    reviews/
+
+    favorites/
+
+    quizzes/
+
+    games/
+
+    progress/
+
+    users/
+
+    ai/
+
+  routes/
+
+    AppRoutes.tsx
+
+  layouts/
+
+    DesktopLayout.tsx
+
+    AuthLayout.tsx
+
+  pages/
+
+    auth/
+
+    student/
+
+  components/
+
+    common/
+
+    layout/
+
+  types/
+
+    requests.ts
+
+    responses.ts
+
+  utils/
+
+    authStorage.ts
+
+    apiError.ts
+
+    speech.ts
+
+
+
+Tạo .env.example:
+
+VITE_API_BASE_URL=http://localhost:3000
+
+
+
+Yêu cầu:
+
+- baseApi lấy baseUrl từ VITE_API_BASE_URL.
+
+- baseApi tự gắn Bearer token.
+
+- Nếu 401 thì logout.
+
+- authSlice có user, accessToken, isAuthenticated, loginSuccess, logout, loadFromStorage.
+
+- MVP có thể dùng localStorage để lưu token.
+
+- Tạo routing:
+
+  - /login
+
+  - /register
+
+  - /student/dashboard
+
+  - /student/topics
+
+  - /student/topics/:id
+
+  - /student/vocabularies/:id
+
+  - /student/flashcards
+
+  - /student/review
+
+  - /student/quizzes
+
+  - /student/quizzes/:id
+
+  - /student/games/matching
+
+  - /student/favorites
+
+  - /student/progress
+
+  - /student/achievements
+
+  - /student/profile
+
+  - /student/ai-assistant
+
+- Tạo ProtectedRoute.
+
+- Tạo DesktopLayout:
+
+  - sidebar trái
+
+  - header trên
+
+  - logout
+
+- Tạo placeholder pages đầy đủ.
+
+
+
+Sau khi xong:
+
+- Chạy npm install hoặc pnpm install
+
+- Chạy typecheck/build nếu có
+
+- Chạy tauri dev nếu môi trường hỗ trợ
+
+- Báo file đã tạo, package đã cài, lỗi nếu có
+
+
+
+Không làm UI chi tiết ở bước này.
+
+```
+
+
+
+---
+
+
+
+# 9. Prompt 2 — Login/Register desktop
+
+
+
+```txt
+
+Hãy làm Login/Register thật cho WordUp Desktop.
+
+
+
+Phạm vi:
+
+- Chỉ sửa desktop/wordup-desktop.
+
+- Không sửa backend/web/mobile.
+
+
+
+API:
+
+- POST /auth/login
+
+- POST /auth/register
+
+- GET /auth/me
+
+
+
+LoginPage:
+
+- UI notebook/pastel desktop.
+
+- Form email/password.
+
+- Validate bằng react-hook-form + zod.
+
+- Gọi authApi.login.
+
+- Lưu token/user vào authSlice + localStorage.
+
+- Login student thành công -> /student/dashboard.
+
+- Nếu role ADMIN login thì vẫn cho vào dashboard student hoặc hiển thị thông báo desktop app dành cho student. MVP ưu tiên student app.
+
+- Sai mật khẩu hiển thị toast lỗi.
+
+
+
+RegisterPage:
+
+- fullName
+
+- email
+
+- password
+
+- confirmPassword
+
+- Validate.
+
+- Gọi authApi.register.
+
+- Thành công -> /login.
+
+
+
+ProtectedRoute:
+
+- chưa login -> /login.
+
+- reload app vẫn giữ session nếu localStorage còn token.
+
+
+
+Test:
+
+- Login student@example.com / 123456
+
+- Register user mới
+
+- Sai password có lỗi
+
+- Reload giữ session
+
+- Logout xóa session
+
+```
+
+
+
+---
+
+
+
+# 10. Prompt 3 — Desktop Dashboard
+
+
+
+```txt
+
+Hãy làm Student Dashboard cho WordUp Desktop.
+
+
+
+Phạm vi:
+
+- Chỉ sửa desktop/wordup-desktop.
+
+- Không sửa backend/web/mobile.
+
+
+
+API:
+
+- GET /learning/today
+
+- POST /learning/submit
+
+- GET /progress/overview
+
+- GET /topics
+
+- GET /favorites
+
+- POST /favorites/:vocabularyId
+
+- GET /games/matching?limit=1
+
+
+
+UI desktop:
+
+- Layout rộng, notebook/pastel.
+
+- Header:
+
+  - Chào user.fullName
+
+  - level/dailyGoal
+
+  - trạng thái API online/offline nếu dễ làm
+
+- Card mục tiêu hôm nay:
+
+  - dailyGoal
+
+  - todayGoalProgress
+
+  - totalXp
+
+- Card từ vựng hôm nay lớn:
+
+  - word
+
+  - phonetic
+
+  - partOfSpeech
+
+  - vietnameseMeaning
+
+  - englishDefinition
+
+  - topic
+
+  - example Anh - Việt
+
+  - speaker button
+
+- Nút:
+
+  - Đã biết -> POST /learning/submit status REMEMBERED, isCorrect true
+
+  - Chưa nhớ -> status LEARNING, isCorrect false
+
+  - Khó -> status DIFFICULT, isCorrect false
+
+  - Lưu yêu thích -> POST /favorites/:vocabularyId
+
+- Sau submit:
+
+  - chuyển từ tiếp theo
+
+  - refetch progress/favorites
+
+  - toast success
+
+- Cards phụ:
+
+  - Chủ đề phổ biến
+
+  - Favorite preview
+
+  - Matching game preview
+
+  - Quick stats
+
+
+
+Speaker:
+
+- Desktop webview có thể dùng Web Speech API nếu có.
+
+- Nếu không hỗ trợ thì chỉ hiện fallback toast, không crash.
+
+
+
+Test:
+
+- Login student
+
+- Dashboard load API thật
+
+- Submit học từ
+
+- Add favorite
+
+- Click topic route
+
+- Click game route
+
+- Build pass
+
+```
+
+
+
+---
+
+
+
+# 11. Prompt 4 — Topics + Vocabulary desktop
+
+
+
+```txt
+
+Hãy làm Topics và Vocabulary detail cho WordUp Desktop.
+
+
+
+Screens:
+
+- TopicsPage
+
+- TopicDetailPage
+
+- VocabularyDetailPage
+
+
+
+API:
+
+- GET /topics
+
+- GET /topics/:id
+
+- GET /topics/:id/vocabularies?page=&limit=
+
+- GET /vocabularies/:id
+
+- GET /favorites
+
+- POST /favorites/:vocabularyId
+
+
+
+TopicsPage:
+
+- Grid topic desktop.
+
+- Search local.
+
+- Click topic -> TopicDetailPage.
+
+- Loading/empty/error.
+
+
+
+TopicDetailPage:
+
+- Topic info.
+
+- Vocabulary list.
+
+- Pagination hoặc load more.
+
+- Click vocabulary -> VocabularyDetailPage.
+
+
+
+VocabularyDetailPage:
+
+- Word detail đầy đủ.
+
+- Examples.
+
+- Speaker.
+
+- Favorite button.
+
+- Back button.
+
+
+
+Test:
+
+- Topics load
+
+- Topic detail load
+
+- Vocabulary detail load
+
+- Favorite works
+
+- Speaker không crash
+
+```
+
+
+
+---
+
+
+
+# 12. Prompt 5 — Flashcard + Review desktop
+
+
+
+```txt
+
+Hãy làm FlashcardsPage và ReviewPage cho WordUp Desktop.
+
+
+
+FlashcardsPage:
+
+- API:
+
+  - GET /learning/today
+
+  - POST /learning/submit
+
+- Card mặt trước/mặt sau.
+
+- Click hoặc Space để lật nếu dễ.
+
+- Nút Nhớ / Chưa nhớ / Khó.
+
+- Progress 1/n.
+
+- Complete state.
+
+
+
+ReviewPage:
+
+- API:
+
+  - GET /reviews/due
+
+  - POST /reviews/submit
+
+- Nếu 0 item thì EmptyState.
+
+- Nếu có item thì review từng từ.
+
+- Nút:
+
+  - Khó -> HARD
+
+  - Tạm ổn -> GOOD
+
+  - Dễ -> EASY.
+
+- Sau submit chuyển tiếp.
+
+- Complete state.
+
+
+
+Test:
+
+- Flashcard submit
+
+- Review due/empty không crash
+
+- Build pass
+
+```
+
+
+
+---
+
+
+
+# 13. Prompt 6 — Quiz + Matching Game desktop
+
+
+
+```txt
+
+Hãy làm QuizzesPage, QuizDetailPage và MatchingGamePage cho WordUp Desktop.
+
+
+
+Quizzes:
+
+- GET /quizzes
+
+- GET /quizzes/:id
+
+- POST /quizzes/:id/submit
+
+
+
+QuizzesPage:
+
+- List quiz card.
+
+- Click quiz -> detail.
+
+
+
+QuizDetailPage:
+
+- Hiển thị câu hỏi.
+
+- Chọn A/B/C/D.
+
+- Validate đã trả lời hết.
+
+- Submit.
+
+- Hiển thị score, xpEarned, wrongAnswers, explanation.
+
+- Làm lại.
+
+
+
+MatchingGame:
+
+- GET /games/matching
+
+- GET /games/matching/:id
+
+- POST /games/matching/:id/submit
+
+
+
+UI desktop:
+
+- Hai cột word/meaning.
+
+- Click word rồi click meaning để tạo pair.
+
+- Pair đã chọn hiển thị.
+
+- Reset.
+
+- Submit.
+
+- Result score/xp.
+
+
+
+Test:
+
+- Quiz submit
+
+- Matching game submit
+
+- Build pass
+
+```
+
+
+
+---
+
+
+
+# 14. Prompt 7 — Favorites + Progress + Achievements + Profile + AI desktop
+
+
+
+```txt
+
+Hãy làm các màn hình còn lại cho WordUp Desktop.
+
+
+
+Screens:
+
+- FavoritesPage
+
+- ProgressPage
+
+- AchievementsPage
+
+- ProfilePage
+
+- AiAssistantPage
+
+
+
+Favorites:
+
+- GET /favorites
+
+- PATCH /favorites/:vocabularyId/note
+
+- DELETE /favorites/:vocabularyId
+
+- Search local
+
+- Update note
+
+- Delete favorite
+
+
+
+Progress:
+
+- GET /progress/overview
+
+- GET /progress/calendar
+
+- GET /progress/topics
+
+- Format percent đúng.
+
+
+
+Achievements:
+
+- GET /progress/achievements
+
+- Badge đã đạt/chưa đạt.
+
+
+
+Profile:
+
+- GET /users/me
+
+- PATCH /users/me
+
+- PATCH /users/me/password
+
+- Update profile.
+
+- Change password.
+
+- Logout.
+
+- Không phá seed password nếu test.
+
+
+
+AI:
+
+- POST /ai/explain-word
+
+- Chat UI đơn giản.
+
+- Hiển thị explanationVi, examples, tip.
+
+
+
+Test:
+
+- Favorites update/delete
+
+- Progress load
+
+- Achievements load
+
+- Profile update
+
+- AI response
+
+- Build pass
+
+```
+
+
+
+---
+
+
+
+# 15. Prompt 8 — Desktop final review
+
+
+
+```txt
+
+Hãy review WordUp Desktop.
+
+
+
+Phạm vi:
+
+- Chỉ kiểm tra desktop/wordup-desktop.
+
+- Không sửa backend/web/mobile nếu không cần.
+
+- Không thêm feature mới.
+
+
+
+Kiểm tra:
+
+- Tauri dev chạy được.
+
+- Build frontend pass.
+
+- Tauri build nếu môi trường hỗ trợ.
+
+- Login/Register.
+
+- Reload giữ session.
+
+- Logout xóa session.
+
+- API base URL lấy từ env.
+
+- Không hardcode secret.
+
+- Dashboard hoạt động.
+
+- Topics/Vocabulary hoạt động.
+
+- Flashcard/Review hoạt động.
+
+- Quiz/Game hoạt động.
+
+- Favorites/Progress/Profile/AI hoạt động.
+
+- UI desktop không vỡ rõ.
+
+
+
+Tạo docs:
+
+- docs/DESKTOP_FINAL_REPORT.md
+
+- docs/DESKTOP_RUN_GUIDE.md
+
+- docs/DESKTOP_NEXT_STEPS.md
+
+
+
+DESKTOP_RUN_GUIDE.md cần có:
+
+- Cách chạy backend
+
+- Cách tạo .env
+
+- Cách chạy desktop dev
+
+- Cách build desktop
+
+- Tài khoản demo
+
+- Lỗi thường gặp:
+
+  - backend chưa chạy
+
+  - sai VITE_API_BASE_URL
+
+  - Tauri/Rust chưa cài
+
+  - Windows build lỗi thiếu WebView2/Rust toolchain
+
+
+
+Sau khi xong báo:
+
+- Build/typecheck pass/fail
+
+- Tauri dev pass/fail
+
+- Tauri build pass/fail nếu có chạy
+
+- Screen nào pass
+
+- Bug còn lại
+
+- Ready for desktop demo: Có/Chưa
+
+```
+
+
+
+---
+
+
+
+# 16. Lưu ý khi làm Tauri
+
+
+
+Máy cần có:
+
+
+
+```txt
+
+Node.js
+
+Rust
+
+Tauri dependencies
+
+Microsoft Edge WebView2 Runtime trên Windows
+
+```
+
+
+
+Nếu Codex báo thiếu Rust/Tauri, bạn cài theo hướng dẫn nó đưa. Nếu chỉ cần demo nhanh, có thể chạy:
+
+
+
+```txt
+
+npm run tauri dev
+
+```
+
+
+
+Chưa cần build `.exe` ngay.
+
+
+
+---
+
+
+
+# 17. Chốt thứ tự làm desktop
+
+
+
+Nên làm từng bước:
+
+
+
+```txt
+
+1. Setup Tauri + React + RTK Query
+
+2. Login/Register
+
+3. Dashboard
+
+4. Topics/Vocabulary
+
+5. Flashcard/Review
+
+6. Quiz/Game
+
+7. Favorites/Progress/Profile/AI
+
+8. Final review + build desktop
+
+```
+
+
+
+ làm full desktop app một lần. Dự án đã có web/mobile rồi, nên desktop nên đi theo hướng **reuse API + reuse design**, không làm lại backend.
+

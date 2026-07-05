@@ -1,0 +1,16 @@
+.env
+.env.local
+node_modules
+dist
+.next
+coverage
+.DS_Store
+**/.env
+**/.env.local
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/.expo
+mobile/wordup-mobile/*.png
+mobile/wordup-mobile/*.xml

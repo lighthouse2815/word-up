@@ -1,0 +1,350 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String                   @id @default(uuid())
+  fullName      String
+  email         String                   @unique
+  passwordHash  String
+  avatarUrl     String?
+  role          Role                     @default(STUDENT)
+  level         String?                  @default("A1")
+  dailyGoal     Int                      @default(10)
+  currentStreak Int                      @default(0)
+  totalXp       Int                      @default(0)
+  isActive      Boolean                  @default(true)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  progresses    UserVocabularyProgress[]
+  favorites     FavoriteWord[]
+  studyPlans    StudyPlan[]
+  studyLogs     StudyLog[]
+  quizAttempts  QuizAttempt[]
+  achievements  UserAchievement[]
+  aiMessages    AiChatMessage[]
+  notifications Notification[]
+  sentWorldMessages      WorldChatMessage[]
+  sentDirectMessages     DirectMessage[]         @relation("DirectMessageSender")
+  receivedDirectMessages DirectMessage[]         @relation("DirectMessageRecipient")
+  connectionsAsUserA     UserConnection[]        @relation("UserConnectionUserA")
+  connectionsAsUserB     UserConnection[]        @relation("UserConnectionUserB")
+  connectionsRequested   UserConnection[]        @relation("UserConnectionRequestedBy")
+}
+
+model Topic {
+  id            String         @id @default(uuid())
+  name          String
+  description   String?
+  iconUrl       String?
+  color         String?
+  level         String?
+  sortOrder     Int            @default(0)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  vocabularies  Vocabulary[]
+  quizzes       Quiz[]
+  matchingGames MatchingGame[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Vocabulary {
+  id                String                   @id @default(uuid())
+  word              String
+  phonetic          String?
+  partOfSpeech      String?
+  vietnameseMeaning String
+  englishDefinition String?
+  audioUrl          String?
+  imageUrl          String?
+  level             String?
+  difficulty        Int                      @default(1)
+  topicId           String
+  isActive          Boolean                  @default(true)
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  topic             Topic                    @relation(fields: [topicId], references: [id])
+  examples          VocabularyExample[]
+  progresses        UserVocabularyProgress[]
+  favorites         FavoriteWord[]
+  aiMessages        AiChatMessage[]
+
+  @@index([topicId])
+  @@index([level, isActive])
+}
+
+model VocabularyExample {
+  id                String     @id @default(uuid())
+  vocabularyId      String
+  exampleEnglish    String
+  exampleVietnamese String
+  audioUrl          String?
+  createdAt         DateTime   @default(now())
+  vocabulary        Vocabulary @relation(fields: [vocabularyId], references: [id])
+
+  @@index([vocabularyId])
+}
+
+model UserVocabularyProgress {
+  id             String     @id @default(uuid())
+  userId         String
+  vocabularyId   String
+  status         WordStatus @default(NEW)
+  reviewCount    Int        @default(0)
+  correctCount   Int        @default(0)
+  wrongCount     Int        @default(0)
+  easeLevel      Int        @default(1)
+  lastReviewedAt DateTime?
+  nextReviewAt   DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  user           User       @relation(fields: [userId], references: [id])
+  vocabulary     Vocabulary @relation(fields: [vocabularyId], references: [id])
+
+  @@unique([userId, vocabularyId])
+  @@index([userId, nextReviewAt])
+  @@index([vocabularyId])
+}
+
+model FavoriteWord {
+  id             String     @id @default(uuid())
+  userId         String
+  vocabularyId   String
+  note           String?
+  collectionName String?
+  createdAt      DateTime   @default(now())
+  user           User       @relation(fields: [userId], references: [id])
+  vocabulary     Vocabulary @relation(fields: [vocabularyId], references: [id])
+
+  @@unique([userId, vocabularyId])
+  @@index([userId])
+  @@index([vocabularyId])
+}
+
+model StudyPlan {
+  id          String   @id @default(uuid())
+  userId      String
+  date        DateTime
+  newWordGoal Int      @default(10)
+  reviewGoal  Int      @default(20)
+  quizGoal    Int      @default(1)
+  gameGoal    Int      @default(1)
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, date])
+}
+
+model StudyLog {
+  id              String   @id @default(uuid())
+  userId          String
+  date            DateTime
+  newWordsLearned Int      @default(0)
+  wordsReviewed   Int      @default(0)
+  quizzesDone     Int      @default(0)
+  gamesPlayed     Int      @default(0)
+  xpEarned        Int      @default(0)
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, date])
+}
+
+model Quiz {
+  id          String         @id @default(uuid())
+  title       String
+  description String?
+  topicId     String?
+  level       String?
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  topic       Topic?         @relation(fields: [topicId], references: [id])
+  questions   QuizQuestion[]
+  attempts    QuizAttempt[]
+
+  @@index([topicId])
+  @@index([isActive, level])
+}
+
+model QuizQuestion {
+  id            String       @id @default(uuid())
+  quizId        String
+  questionText  String
+  questionType  QuestionType
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctAnswer String
+  explanation   String?
+  createdAt     DateTime     @default(now())
+  quiz          Quiz         @relation(fields: [quizId], references: [id])
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id              String   @id @default(uuid())
+  userId          String
+  quizId          String
+  score           Int
+  total           Int
+  durationSeconds Int?
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id])
+  quiz            Quiz     @relation(fields: [quizId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([quizId])
+}
+
+model MatchingGame {
+  id        String             @id @default(uuid())
+  title     String
+  topicId   String?
+  level     String?
+  isActive  Boolean            @default(true)
+  createdAt DateTime           @default(now())
+  topic     Topic?             @relation(fields: [topicId], references: [id])
+  items     MatchingGameItem[]
+
+  @@index([topicId])
+  @@index([isActive, level])
+}
+
+model MatchingGameItem {
+  id      String       @id @default(uuid())
+  gameId  String
+  word    String
+  meaning String
+  game    MatchingGame @relation(fields: [gameId], references: [id])
+
+  @@index([gameId])
+}
+
+model Achievement {
+  id             String            @id @default(uuid())
+  name           String
+  description    String?
+  iconUrl        String?
+  conditionType  String
+  conditionValue Int
+  isActive       Boolean           @default(true)
+  users          UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  achievementId String
+  earnedAt      DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id])
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([userId, achievementId])
+  @@index([achievementId])
+}
+
+model AiChatMessage {
+  id                  String      @id @default(uuid())
+  userId              String
+  userMessage         String
+  aiResponse          String
+  relatedVocabularyId String?
+  createdAt           DateTime    @default(now())
+  user                User        @relation(fields: [userId], references: [id])
+  relatedVocabulary   Vocabulary? @relation(fields: [relatedVocabularyId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([relatedVocabularyId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+}
+
+model UserConnection {
+  id            String               @id @default(uuid())
+  userAId       String
+  userBId       String
+  requestedById String
+  status        UserConnectionStatus @default(PENDING)
+  respondedAt   DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  userA         User                 @relation("UserConnectionUserA", fields: [userAId], references: [id])
+  userB         User                 @relation("UserConnectionUserB", fields: [userBId], references: [id])
+  requestedBy   User                 @relation("UserConnectionRequestedBy", fields: [requestedById], references: [id])
+
+  @@unique([userAId, userBId])
+  @@index([status, requestedById])
+  @@index([userAId, status])
+  @@index([userBId, status])
+}
+
+model WorldChatMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  message   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model DirectMessage {
+  id          String   @id @default(uuid())
+  senderId    String
+  recipientId String
+  message     String
+  createdAt   DateTime @default(now())
+  sender      User     @relation("DirectMessageSender", fields: [senderId], references: [id])
+  recipient   User     @relation("DirectMessageRecipient", fields: [recipientId], references: [id])
+
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, createdAt])
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum WordStatus {
+  NEW
+  LEARNING
+  REMEMBERED
+  DIFFICULT
+}
+
+enum QuestionType {
+  CHOOSE_MEANING
+  CHOOSE_WORD
+  FILL_BLANK
+  LISTENING
+}
+
+enum UserConnectionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
